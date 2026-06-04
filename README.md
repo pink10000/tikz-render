@@ -1,28 +1,35 @@
-# @quartz-community/hard-line-breaks
+# quartz-plugin-tikz
 
-Converts single newlines in markdown to hard line breaks (like pressing Shift+Enter).
+Compiles TikZ code blocks into high-quality, accessible SVG graphics during the Quartz build process.
+
+This plugin is built from [obsidian-tikzjax](https://github.com/artisticat1/obsidian-tikzjax) and inspired by [Aaron Pham's implementation](https://github.com/aarnphm/aarnphm.github.io/blob/main/quartz/plugins/transformers/tikz.ts).
 
 ## Installation
 
 ```bash
-npx quartz plugin add github:quartz-community/hard-line-breaks
+npx quartz plugin add github:quartz-community/tikz-render
 ```
 
 ## Usage
 
-```yaml title="quartz.config.yaml"
-plugins:
-  - source: github:quartz-community/hard-line-breaks
-    enabled: true
-```
+Use the `tikz` code block in your Markdown files.
 
-## Configuration
+## Features
 
-This plugin has no configuration options.
+- **High Quality**: Renders TikZ code using a real TeX engine (`node-tikzjax`).
+- **Accessibility**: Includes hidden MathML/LaTeX annotations for screen readers.
+- **Interactivity**: Adds a "copy source code" button to each generated figure.
+- **Fast Re-renders**: Supports pre-rendered base64 SVGs via the `alt` metadata attribute.
 
-## Documentation
+## Options
 
-See the [Quartz documentation](https://quartz.jzhao.xyz/plugins/HardLineBreaks) for more information.
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showConsole` | `boolean` | `false` | Whether to show the TeX engine output in the console during build. |
+
+## Environment Variables
+
+- `SKIP_TIKZ`: Set this to `true` in your environment to skip TikZ compilation for faster local development builds.
 
 ## License
 
