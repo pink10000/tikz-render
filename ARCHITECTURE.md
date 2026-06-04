@@ -1,73 +1,39 @@
-# Architecture Reference
+# Architecture: TikZ-Render Plugin
 
-Machine-readable architecture overview for the Quartz community plugin template.
+This plugin compiles TikZ code blocks into SVG graphics embedded within an HTML figure.
 
-## Plugin Lifecycle
+## Core Components
 
-Quartz plugins are factory functions that return an object with a `name` and lifecycle hooks.
+### 1. Transformer Plugin (`src/transformer.ts`)
 
-1. **Loading**: Quartz imports the plugin from the `externalPlugins` list in `quartz.config.ts`.
-2. **Initialization**: The factory function is called with user-provided options.
-3. **Build Integration**:
-   - **Transformers**: Run during the `transform` phase (remark/rehype).
-   - **Filters**: Run after transformation to prune the content list.
-   - **Emitters**: Run during the `emit` phase to generate files.
-   - **Page Types**: Run to generate virtual pages or custom routes.
-   - **Components**: Rendered during the HTML generation phase.
+The plugin implements the `markdownPlugins` hook. It uses `unist-util-visit` to find code blocks with the language `tikz`.
 
-## Build System
+### 2. TikZ Compiler (`tex2svg`)
 
-The template uses `tsup` for bundling and declaration output.
+- Uses **`node-tikzjax`** to compile LaTeX/TikZ code.
+- **Workflow**:
+  - `load()`: Initializes the TikZ environment.
+  - `tex()`: Compiles the input TikZ code with a pre-configured set of packages (`pgfplots`, `amsmath`) and libraries (`arrows.meta`, `calc`, `positioning`).
+  - `dvi2svg()`: Converts the resulting DVI output into an SVG string.
 
-- **Inline Scripts**: Files ending in `.inline.ts` are bundled as raw strings for client-side injection.
-- **Styles**: `.scss` files are compiled to CSS strings and attached to components via `Component.css`.
-- **Entry Points**:
-  - `index.ts`: Main plugin exports.
-  - `types.ts`: Shared type definitions.
-  - `components/index.ts`: UI component exports.
+### 3. HTML Generator (`makeTikzGraph`)
 
-## Type System
+Constructs a complex HAST (Hypertext Abstract Syntax Tree) structure:
 
-The template relies on `@quartz-community/types` for core Quartz types.
+- **`figure.tikz`**: The root container.
+- **`span.tikz-mathml`**: Contains a `<math>` element with a LaTeX annotation for accessibility and potential re-parsing.
+- **SVG Injection**: Uses `fromHtmlIsomorphic` to inject the raw SVG string as an element.
+- **`figcaption`**: Contains a "copy source code" button with interactive icons (copy icon and success checkmark).
 
-- **Branded Types**: `FullSlug` and `FilePath` are used for path safety.
-- **vfile DataMap**: Augmented with `QuartzPluginData` for plugin-specific metadata.
-- **Plugin Interfaces**: `QuartzTransformerPlugin`, `QuartzFilterPlugin`, `QuartzEmitterPlugin`, `QuartzPageTypePlugin`, `QuartzComponentConstructor`.
+### 4. External Resources
 
-## Export Conventions
+The plugin provides a `externalResources` hook that injects a CSS link to the TikZJax font stylesheet, ensuring the SVG fonts render correctly.
 
-- **Default Exports**: Used for components.
-- **Named Exports**: Used for plugin factories and types.
-- **Re-exports**: `src/index.ts` re-exports all public APIs.
+## Data Flow
 
-## Dependency Management
-
-- **peerDependencies**: `preact`, `vfile`, and `@jackyzha0/quartz` (optional).
-- **dependencies**: `@quartz-community/types`, `@quartz-community/utils`.
-- **devDependencies**: Build tools, linters, and test runners.
-
-## Testing Infrastructure
-
-- **vitest**: Test runner.
-- **test helpers**: Mock `BuildCtx` and `ProcessedContent` for plugin testing.
-
-## CI/CD Pipeline
-
-- **GitHub Actions**: Runs `npm run check` on PRs and publishes to npm on version tags (`v*`).
-
-## Directory Structure
-
-- `src/`: Source code.
-  - `components/`: UI components.
-    - `scripts/`: Client-side scripts (`.inline.ts`).
-    - `styles/`: Component styles (`.scss`).
-  - `i18n/`: Internationalization.
-  - `util/`: Utility functions.
-  - `index.ts`: Main entry point.
-  - `types.ts`: Type definitions.
-  - `transformer.ts`: Transformer implementation.
-  - `filter.ts`: Filter implementation.
-  - `emitter.ts`: Emitter implementation.
-- `dist/`: Build output.
-- `package.json`: Manifest and dependencies.
-- `tsup.config.ts`: Build configuration.
+1. Visit `tikz` code block.
+2. Check for cached base64 representation in node metadata (for faster re-renders).
+3. If not cached, call `tex2svg` to compile the code.
+4. Construct the HTML figure element using `hastscript`.
+5. Convert the element to an HTML string using `hast-util-to-html`.
+6. Replace the Markdown code node with an `html` node.

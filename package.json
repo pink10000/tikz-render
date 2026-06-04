@@ -1,48 +1,22 @@
 {
-  "name": "@quartz-community/plugin-template",
-  "version": "0.1.0",
-  "description": "Template repository for Quartz community plugins.",
+  "name": "quartz-plugin-tikz",
+  "version": "1.0.0",
+  "description": "TikZ transformer plugin for Quartz",
   "type": "module",
   "license": "MIT",
-  "author": "Quartz Community",
-  "homepage": "https://quartz.jzhao.xyz",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/quartz-community/plugin-template"
-  },
-  "keywords": [
-    "quartz",
-    "quartz-plugin",
-    "plugin-template",
-    "remark",
-    "rehype",
-    "mdast",
-    "hast"
-  ],
   "files": [
     "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
+    "README.md"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./types": {
-      "types": "./dist/types.d.ts",
-      "import": "./dist/types.js"
-    },
-    "./components": {
-      "types": "./dist/components/index.d.ts",
-      "import": "./dist/components/index.js"
-    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "sideEffects": false,
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -52,21 +26,14 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run format && npm run test"
   },
-  "peerDependencies": {
-    "preact": "^10.0.0",
-    "vfile": "^6.0.3"
-  },
-  "peerDependenciesMeta": {
-    "preact": {
-      "optional": false
-    },
-    "vfile": {
-      "optional": true
-    }
-  },
   "dependencies": {
     "@quartz-community/types": "github:quartz-community/types",
-    "@quartz-community/utils": "github:quartz-community/utils"
+    "@quartz-community/utils": "github:quartz-community/utils",
+    "node-tikzjax": "^1.0.3",
+    "unist-util-visit": "^5.0.0",
+    "hastscript": "^9.0.1",
+    "hast-util-to-html": "^9.0.5",
+    "hast-util-from-html-isomorphic": "^2.0.0"
   },
   "devDependencies": {
     "@types/hast": "^3.0.4",
@@ -94,35 +61,14 @@
     "vitest": "^2.1.9"
   },
   "quartz": {
-    "name": "plugin-template",
-    "displayName": "Plugin Template",
+    "name": "quartz-plugin-tikz",
+    "displayName": "Tikz Graph",
     "category": "transformer",
     "version": "1.0.0",
     "quartzVersion": ">=5.0.0",
     "dependencies": [],
-    "defaultOrder": 50,
+    "defaultOrder": 80,
     "defaultEnabled": true,
-    "defaultOptions": {},
-    "optionSchema": {
-      "highlightToken": {
-        "type": "enum",
-        "values": [
-          "==",
-          "**",
-          "~~"
-        ]
-      }
-    },
-    "components": {
-      "ExampleComponent": {
-        "displayName": "Example Component",
-        "defaultPosition": "right",
-        "defaultPriority": 50
-      }
-    }
-  },
-  "engines": {
-    "node": ">=22",
-    "npm": ">=10.9.2"
+    "defaultOptions": {}
   }
 }
