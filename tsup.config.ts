@@ -10,6 +10,7 @@ const SINGLETON_EXTERNALS = [
   "vfile",
   "vfile/*",
   "unified",
+  "node-tikzjax",
 ];
 
 export default defineConfig({
@@ -24,7 +25,7 @@ export default defineConfig({
   treeshake: true,
   target: "es2022",
   splitting: false,
-  noExternal: [/^(?!@jackyzha0\/quartz|preact|vfile|unified)/],
+  noExternal: [/^(?!@jackyzha0\/quartz|preact|vfile|unified|node-tikzjax)/],
   external: SINGLETON_EXTERNALS,
   outDir: "dist",
   platform: "node",
