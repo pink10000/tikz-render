@@ -59,7 +59,9 @@ function makeTikzGraph(node, svg, style) {
           strokelinecap: "round",
           strokelinejoin: "round"
         },
-        s("path", { d: "M16 3L22 9L22 21C22 21.5304 21.7893 22.0391 21.4142 22.4142C21.0391 22.7893 20.5304 23 20 23L4 23C3.46957 23 2.96086 22.7893 2.58579 22.4142C2.21071 22.0391 2 21.5304 2 21L2 5C2 4.46957 2.21071 3.96086 2.58579 3.58579C2.96086 3.21071 3.46957 3 4 3L16 3ZM16 3L16 9L22 9" })
+        s("path", {
+          d: "M16 3L22 9L22 21C22 21.5304 21.7893 22.0391 21.4142 22.4142C21.0391 22.7893 20.5304 23 20 23L4 23C3.46957 23 2.96086 22.7893 2.58579 22.4142C2.21071 22.0391 2 21.5304 2 21L2 5C2 4.46957 2.21071 3.96086 2.58579 3.58579C2.96086 3.21071 3.46957 3 4 3L16 3ZM16 3L16 9L22 9"
+        })
       ),
       s(
         "svg.check-icon",
@@ -71,7 +73,10 @@ function makeTikzGraph(node, svg, style) {
           fill: "rgb(63, 185, 80)",
           stroke: "none"
         },
-        s("path", { "fill-rule": "evenodd", d: "M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" })
+        s("path", {
+          "fill-rule": "evenodd",
+          d: "M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z"
+        })
       )
     )
   );
@@ -93,7 +98,7 @@ var TikzJax = (opts) => {
   return {
     name: "TikzJax",
     // TODO: maybe we should render client-side instead of server-side? (build-time would increase).
-    markdownPlugins({ argv }) {
+    markdownPlugins({ argv: _argv }) {
       if (process.env.SKIP_TIKZ) {
         console.log("Skipping TikZ processing (SKIP_TIKZ is set)");
         return [];
@@ -102,7 +107,7 @@ var TikzJax = (opts) => {
         () => async (tree) => {
           const nodes = [];
           visit(tree, "code", (node, index, parent) => {
-            let { lang, meta, value } = node;
+            const { lang, meta, value } = node;
             if (lang === "tikz") {
               const base64Match = meta?.match(/alt\s*=\s*"data:image\/svg\+xml;base64,([^"]+)"/);
               let base64String = void 0;
